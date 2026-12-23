@@ -15,6 +15,8 @@ describe('FIR Clarity Web E2E Suite (400 Selenium Test Cases)', function () {
       '--no-sandbox',
       '--disable-dev-shm-usage',
       '--disable-gpu',
+      '--disable-extensions',
+      '--no-zygote',
       '--window-size=1440,900'
     );
     driver = await new Builder().forBrowser('chrome').setChromeOptions(options).build();
@@ -156,6 +158,7 @@ describe('FIR Clarity Web E2E Suite (400 Selenium Test Cases)', function () {
         until.elementLocated(By.xpath("//h2[contains(., 'Forgot Password')]")),
         10000
       );
+      await driver.wait(until.elementIsVisible(h2El), 10000);
       assert.strictEqual(await h2El.getText(), 'Forgot Password');
     });
 
@@ -370,20 +373,21 @@ describe('FIR Clarity Web E2E Suite (400 Selenium Test Cases)', function () {
 
     let caseNum = 261;
     viewports.forEach((vp) => {
-      routes.forEach((route) => {
-        const currentCase = caseNum++;
-        it(`Case ${String(currentCase).padStart(3, '0')}: ${vp.name} (${vp.w}x${vp.h}) renders ${route} without horizontal overflow`, async function () {
+      describe(`Viewport ${vp.name} (${vp.w}x${vp.h})`, function () {
+        before(async function () {
           await driver.manage().window().setRect({ width: vp.w, height: vp.h });
-          if (route !== '/login') {
+        });
+
+        routes.forEach((route) => {
+          const currentCase = caseNum++;
+          it(`Case ${String(currentCase).padStart(3, '0')}: ${vp.name} (${vp.w}x${vp.h}) renders ${route} without horizontal overflow`, async function () {
             await driver.get(`${WEB_URL}${route}`);
-          } else {
-            await driver.get(`${WEB_URL}/login`);
-          }
-          await driver.wait(until.elementLocated(By.css('#root > *')), 10000);
-          const overflow = await driver.executeScript(
-            'return document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2;'
-          );
-          assert.strictEqual(overflow, true);
+            await driver.wait(until.elementLocated(By.css('h1, h2')), 10000);
+            const overflow = await driver.executeScript(
+              'return document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2;'
+            );
+            assert.strictEqual(overflow, true);
+          });
         });
       });
     });

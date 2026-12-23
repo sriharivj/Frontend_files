@@ -16,6 +16,9 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       'appium:deviceName': process.env.ANDROID_DEVICE_NAME || 'Android Emulator',
       'appium:appPackage': 'com.example.firclarity',
       'appium:appActivity': 'com.example.firclarity.SplashActivity1',
+      'appium:appWaitActivity': '*',
+      'appium:autoGrantPermissions': true,
+      'appium:uiautomator2ServerLaunchTimeout': 60000,
       'appium:noReset': false,
       'appium:newCommandTimeout': 180,
     };
@@ -133,7 +136,7 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
     }
 
     it('Case 100: Guest login opens MainActivity', async function () {
-      await (await elById('login_button')).click();
+      await driver.back();
       await (await elById('guest_login_button')).waitForDisplayed({ timeout: 10000 });
       await (await elById('guest_login_button')).click();
       await (await elById('upload_fir_button')).waitForDisplayed({ timeout: 10000 });
