@@ -381,7 +381,7 @@ describe('FIR Clarity Web E2E Suite (400 Selenium Test Cases)', function () {
           }
           await driver.wait(until.elementLocated(By.css('#root > *')), 10000);
           const overflow = await driver.executeScript(
-            'return document.documentElement.scrollWidth <= window.innerWidth + 2;'
+            'return document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2;'
           );
           assert.strictEqual(overflow, true);
         });
