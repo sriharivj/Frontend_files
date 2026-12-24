@@ -93,7 +93,7 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       assert.strictEqual(await loginBtn.isDisplayed(), true);
     });
 
-    const loginIds = ['email_input', 'password', 'login_button', 'guest_login_button', 'register_button', 'forgot_password_button'];
+    const loginIds = ['email_input', 'password', 'login_button', 'forgot_password_button', 'title', 'subtitle'];
     for (let i = 6; i <= 20; i++) {
       const targetId = loginIds[(i - 6) % loginIds.length];
       it(`Case ${String(i).padStart(3, '0')}: LoginActivity hierarchy contains ${targetId} (#${i})`, function () {
@@ -148,8 +148,15 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
     });
 
     it('Case 072: Register button opens RegisterActivity', async function () {
+      try {
+        await driver.$('android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().resourceId("com.example.firclarity:id/register_button"))');
+      } catch {
+        // Fallback swipe up if not in UiScrollable
+        await driver.execute('mobile: scrollGesture', { left: 100, top: 400, width: 800, height: 1000, direction: 'down', percent: 0.75 });
+      }
+      await (await elById('register_button')).waitForDisplayed({ timeout: 10000 });
       await (await elById('register_button')).click();
-      await (await elById('send_otp_button')).waitForDisplayed({ timeout: 10000 });
+      await (await elById('fullname_input')).waitForDisplayed({ timeout: 10000 });
       registerSource = await driver.getPageSource();
     });
 
@@ -163,7 +170,15 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
 
     it('Case 100: Guest login opens MainActivity', async function () {
       await safeHideKeyboard();
-      await driver.back();
+      const onLogin = await (await elById('login_button')).isDisplayed().catch(() => false);
+      if (!onLogin) {
+        await driver.back();
+      }
+      try {
+        await driver.$('android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().resourceId("com.example.firclarity:id/guest_login_button"))');
+      } catch {
+        // Already visible
+      }
       await (await elById('guest_login_button')).waitForDisplayed({ timeout: 10000 });
       await (await elById('guest_login_button')).click();
       await (await elById('upload_fir_button')).waitForDisplayed({ timeout: 10000 });
