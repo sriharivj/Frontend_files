@@ -237,9 +237,9 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
           await driver.back();
           await (await elById('subscribe_button')).waitForDisplayed({ timeout: 10000 });
           await (await elById('subscribe_button')).click();
-          await (await elById('start_premium_button')).waitForExist({ timeout: 10000 });
+          await (await elById('premium_title')).waitForDisplayed({ timeout: 10000 });
         }
-        assert.strictEqual(await (await elById('start_premium_button')).isExisting(), true);
+        assert.strictEqual(await (await elById('premium_title')).isDisplayed(), true);
       });
     }
   });
