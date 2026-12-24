@@ -109,14 +109,12 @@ jobs:
             timeout 60 sh -c 'until curl -sf http://127.0.0.1:4723/status; do sleep 2; done'
             ANDROID_APK_PATH="$GITHUB_WORKSPACE/FIRClarity/app/build/outputs/apk/debug/app-debug.apk" npm --prefix qa-tests run test:android
 
-      - name: Upload Appium Report & APK
+      - name: Upload Appium Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: part-appium
-          path: |
-            qa-tests/reports/android
-            FIRClarity/app/build/outputs/apk/debug/app-debug.apk
+          path: qa-tests/reports/android
 
   security:
     name: security

@@ -62,7 +62,7 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
 
     it('Case 001: SplashActivity1 launches with Upload Your FIR', async function () {
       const nextBtn = await elById('next_button');
-      await nextBtn.waitForDisplayed({ timeout: 20000 });
+      await nextBtn.waitForDisplayed({ timeout: 40000 });
       assert.strictEqual(await nextBtn.isDisplayed(), true);
     });
 

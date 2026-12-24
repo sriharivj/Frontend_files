@@ -66,57 +66,28 @@ const androidStats = {
   skipped: androidReport?.stats?.pending ?? androidTests.filter((t) => t.Status === 'Skipped').length,
 };
 
-const securityRows = [];
-if (securityReport) {
-  for (const audit of securityReport.npmAudit || []) {
-    const m = audit.metadata || {};
-    const critical = m.critical || 0;
-    const high = m.high || 0;
-    securityRows.push({
-      Check: `npm audit (${audit.label})`,
-      Critical: critical,
-      High: high,
-      Moderate: m.moderate || 0,
-      Low: m.low || 0,
-      Status: critical === 0 ? 'Passed' : 'Failed',
-    });
-  }
-  securityRows.push({
-    Check: 'Static Source Security Scan (web-app/src)',
-    Critical: (securityReport.staticFindings || []).length,
-    High: 0,
-    Moderate: 0,
-    Low: 0,
-    Status: (securityReport.staticFindings || []).length === 0 ? 'Passed' : 'Failed',
-  });
-}
+const securityRows = (securityReport?.cases || []).map((c) => ({
+  CaseID: c.id,
+  Check: c.check,
+  Status: c.status,
+  Detail: c.detail,
+}));
 
-const securityStats = {
+const securityStats = securityReport?.stats || {
   total: securityRows.length,
   passed: securityRows.filter((r) => r.Status === 'Passed').length,
   failed: securityRows.filter((r) => r.Status === 'Failed').length,
   skipped: 0,
 };
 
-const loadRows = loadReport
-  ? [
-      {
-        TargetURL: loadReport.url,
-        Connections: loadReport.connections,
-        DurationSec: loadReport.durationSeconds,
-        TotalRequests: loadReport.requestsTotal,
-        ReqPerSecAvg: loadReport.requestsPerSecAvg,
-        LatencyAvgMs: loadReport.latencyMsAvg,
-        LatencyP99Ms: loadReport.latencyMsP99,
-        Errors: loadReport.errors,
-        Timeouts: loadReport.timeouts,
-        Non2xx: loadReport.non2xx,
-        Status: loadReport.errors === 0 && loadReport.timeouts === 0 ? 'Passed' : 'Failed',
-      },
-    ]
-  : [];
+const loadRows = (loadReport?.cases || []).map((c) => ({
+  CaseID: c.id,
+  Check: c.check,
+  Status: c.status,
+  Detail: c.detail,
+}));
 
-const loadStats = {
+const loadStats = loadReport?.stats || {
   total: loadRows.length,
   passed: loadRows.filter((r) => r.Status === 'Passed').length,
   failed: loadRows.filter((r) => r.Status === 'Failed').length,
@@ -137,7 +108,6 @@ const totalSkipped = suites.reduce((sum, s) => sum + s.skipped, 0);
 const executed = totalDesigned - totalSkipped;
 const passRate = executed > 0 ? ((totalPassed / executed) * 100).toFixed(2) : '0.00';
 
-// 1. Markdown Summary Table (matches GitHub Actions Job Summary)
 const md = [
   '## FIR Clarity — Master Test Report',
   '',
@@ -165,7 +135,6 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md}\n`);
 }
 
-// 2. Excel Workbook (.xlsx)
 const wb = XLSX.utils.book_new();
 
 const summarySheetData = [
