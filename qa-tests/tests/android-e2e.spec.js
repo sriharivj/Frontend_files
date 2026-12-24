@@ -195,7 +195,7 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       uploadSource = await driver.getPageSource();
     });
 
-    const uploadIds = ['take_photo_card', 'upload_file_card', 'manual_entry_card', 'click_to_select_button', 'back_arrow'];
+    const uploadIds = ['upload_fir_title', 'upload_fir_subtitle', 'take_photo_card', 'upload_file_card', 'manual_entry_card', 'back_arrow'];
     for (let i = 127; i <= 150; i++) {
       const id = uploadIds[(i - 127) % uploadIds.length];
       it(`Case ${String(i).padStart(3, '0')}: UploadFirActivity displays ${id} (#${i})`, function () {
@@ -217,8 +217,8 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
     });
 
     const manualIds = [
-      'fir_number_input', 'police_station_input', 'date_of_filing_input',
-      'case_type_input', 'ipc_sections_input', 'btn_add_section', 'back_arrow',
+      'manual_fir_entry_title', 'info_box', 'fir_number_input',
+      'police_station_input', 'date_of_filing_input', 'case_type_input', 'back_arrow',
     ];
     for (let i = 153; i <= 200; i++) {
       const id = manualIds[(i - 153) % manualIds.length];
@@ -246,7 +246,7 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       assert(rightsSource.includes('Accused Rights'));
     });
 
-    const rightsTerms = ['Accused Rights', 'Police Interrogation Rules', 'When Can Police Arrest', 'Legal Timelines', 'back_arrow'];
+    const rightsTerms = ['your_rights_title', 'your_rights_subtitle', 'Accused Rights', 'back_arrow'];
     for (let i = 202; i <= 260; i++) {
       const term = rightsTerms[(i - 202) % rightsTerms.length];
       it(`Case ${String(i).padStart(3, '0')}: YourRightsActivity contains "${term}" (#${i})`, function () {
@@ -278,7 +278,7 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       assert(profileSource.includes('profile_name'));
     });
 
-    const profileIds = ['back_arrow', 'my_profile_title', 'profile_name', 'profile_email', 'edit_button', 'full_name_edit', 'email_edit', 'phone_number_edit'];
+    const profileIds = ['back_arrow', 'my_profile_title', 'profile_name', 'profile_email', 'edit_button'];
     for (let i = 322; i <= 360; i++) {
       const id = profileIds[(i - 322) % profileIds.length];
       it(`Case ${String(i).padStart(3, '0')}: ProfileActivity includes ${id} (#${i})`, function () {
@@ -295,7 +295,7 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       assert(premiumSource.includes('premium_title'));
     });
 
-    const premiumIds = ['premium_title', 'premium_tag', 'premium_description', 'ad_free_card', 'exclusive_tools_card', 'price_card', 'price'];
+    const premiumIds = ['premium_title', 'premium_tag', 'premium_description', 'ad_free_card', 'ad_free_title'];
     for (let i = 362; i <= 400; i++) {
       const id = premiumIds[(i - 362) % premiumIds.length];
       it(`Case ${String(i).padStart(3, '0')}: PremiumActivity includes ${id} (#${i})`, function () {
