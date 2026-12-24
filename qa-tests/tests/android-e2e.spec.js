@@ -234,7 +234,7 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
     for (let i = 361; i <= 400; i++) {
       it(`Case ${String(i).padStart(3, '0')}: PremiumActivity verification #${i}`, async function () {
         if (i === 361) {
-          await (await elById('back_arrow')).click();
+          await driver.back();
           await (await elById('subscribe_button')).waitForDisplayed({ timeout: 10000 });
           await (await elById('subscribe_button')).click();
           await (await elById('start_premium_button')).waitForExist({ timeout: 10000 });
