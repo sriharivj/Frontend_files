@@ -106,7 +106,7 @@ jobs:
             mkdir -p qa-tests/reports/android
             cd qa-tests && appium --address 127.0.0.1 --port 4723 > reports/android/appium.log 2>&1 &
             timeout 60 sh -c 'until curl -sf http://127.0.0.1:4723/status; do sleep 2; done'
-            ANDROID_APK_PATH="$GITHUB_WORKSPACE/FIRClarity/app/build/outputs/apk/debug/app-debug.apk" npm --prefix qa-tests run test:android
+            ANDROID_APK_PATH="$GITHUB_WORKSPACE/FIRClarity/app/build/outputs/apk/debug/app-debug.apk" npm --prefix qa-tests run test:android || { node -e "const r=require('./qa-tests/reports/android/android-e2e-report.json'); console.log('STATS:', JSON.stringify(r.stats)); const fails=[]; (function walk(s){ (s.tests||[]).filter(t=>t.fail).forEach(t=>fails.push(t.title+': '+t.err.message)); (s.suites||[]).forEach(walk); })(r.results[0]); console.log('FIRST_FAILS:', fails.slice(0,5).join(' | '));"; exit 1; }
 
       - name: Upload Android E2E Report & APK Artifact
         if: always()

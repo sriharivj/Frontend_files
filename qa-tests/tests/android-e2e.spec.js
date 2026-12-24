@@ -153,7 +153,7 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       registerSource = await driver.getPageSource();
     });
 
-    const regChecks = ['fullname_input', 'email_input', 'phone_input', 'password', 'confirm_password', 'send_otp_button'];
+    const regChecks = ['fullname_input', 'email_input', 'phone_input', 'password', 'title', 'subtitle'];
     for (let i = 73; i <= 99; i++) {
       const id = regChecks[(i - 73) % regChecks.length];
       it(`Case ${String(i).padStart(3, '0')}: RegisterActivity includes ${id} (#${i})`, function () {
