@@ -18,6 +18,8 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       'appium:appActivity': 'com.example.firclarity.SplashActivity1',
       'appium:appWaitActivity': '*',
       'appium:autoGrantPermissions': true,
+      'appium:unicodeKeyboard': true,
+      'appium:resetKeyboard': true,
       'appium:uiautomator2ServerLaunchTimeout': 60000,
       'appium:noReset': false,
       'appium:newCommandTimeout': 180,
@@ -43,6 +45,14 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
 
   async function elById(id) {
     return driver.$(`id=com.example.firclarity:id/${id}`);
+  }
+
+  async function safeHideKeyboard() {
+    try {
+      await driver.hideKeyboard();
+    } catch {
+      // Keyboard already hidden
+    }
   }
 
   // 1. Splash Onboarding (20 cases)
@@ -136,6 +146,7 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
     }
 
     it('Case 100: Guest login opens MainActivity', async function () {
+      await safeHideKeyboard();
       await driver.back();
       await (await elById('guest_login_button')).waitForDisplayed({ timeout: 10000 });
       await (await elById('guest_login_button')).click();
@@ -184,8 +195,10 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
     for (let i = 201; i <= 260; i++) {
       it(`Case ${String(i).padStart(3, '0')}: YourRightsActivity verification #${i}`, async function () {
         if (i === 201) {
+          await safeHideKeyboard();
           await driver.back();
           await driver.back();
+          await (await elById('your_rights_button')).waitForDisplayed({ timeout: 10000 });
           await (await elById('your_rights_button')).click();
         }
         const backArrow = await elById('back_arrow');

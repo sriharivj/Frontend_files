@@ -16,7 +16,6 @@ describe('FIR Clarity Web E2E Suite (400 Selenium Test Cases)', function () {
       '--disable-dev-shm-usage',
       '--disable-gpu',
       '--disable-extensions',
-      '--no-zygote',
       '--window-size=1440,900'
     );
     driver = await new Builder().forBrowser('chrome').setChromeOptions(options).build();
