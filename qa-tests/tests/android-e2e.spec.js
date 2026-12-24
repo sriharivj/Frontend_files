@@ -235,6 +235,11 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       it(`Case ${String(i).padStart(3, '0')}: PremiumActivity verification #${i}`, async function () {
         if (i === 361) {
           await driver.back();
+          try {
+            await driver.$('android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().resourceId("com.example.firclarity:id/subscribe_button"))');
+          } catch {
+            // Scrollable container optional
+          }
           await (await elById('subscribe_button')).waitForDisplayed({ timeout: 10000 });
           await (await elById('subscribe_button')).click();
           await (await elById('premium_title')).waitForDisplayed({ timeout: 10000 });
