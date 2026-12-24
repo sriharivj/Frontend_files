@@ -182,6 +182,7 @@ describe('FIR Clarity Web E2E Suite (400 Selenium Test Cases)', function () {
         until.elementLocated(By.xpath("//h2[contains(., 'Create Account')]")),
         10000
       );
+      await driver.wait(until.elementIsVisible(h2El), 10000);
       assert.strictEqual(await h2El.getText(), 'Create Account');
     });
 
