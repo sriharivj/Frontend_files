@@ -1,4 +1,4 @@
-name: FIR Clarity E2E, Security & Load QA
+name: FIR Clarity — Full QA & Master Report (800+ Tests)
 
 on:
   push:
@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  web-e2e-selenium:
-    name: Web E2E (400 Selenium Cases)
+  selenium:
+    name: selenium
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -30,7 +30,7 @@ jobs:
         working-directory: qa-tests
         run: npm install
 
-      - name: Start web-app preview server and run 400 Selenium E2E tests
+      - name: Run 400 Selenium Web E2E tests
         working-directory: qa-tests
         env:
           WEB_URL: http://127.0.0.1:5173
@@ -42,15 +42,15 @@ jobs:
           done
           npm run test:web
 
-      - name: Upload Web E2E Report Artifact
+      - name: Upload Selenium Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: web-e2e-report
+          name: part-selenium
           path: qa-tests/reports/web
 
-  android-e2e-appium:
-    name: Android E2E (400 Appium Cases)
+  appium:
+    name: appium
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -93,7 +93,7 @@ jobs:
           npm install -g appium
           appium driver list --installed 2>&1 | grep -q uiautomator2 || appium driver install uiautomator2
 
-      - name: Run 400 Appium E2E tests on Android Emulator
+      - name: Run 400 Appium Android E2E tests on Emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -107,19 +107,19 @@ jobs:
             mkdir -p qa-tests/reports/android
             cd qa-tests && appium --address 127.0.0.1 --port 4723 > reports/android/appium.log 2>&1 &
             timeout 60 sh -c 'until curl -sf http://127.0.0.1:4723/status; do sleep 2; done'
-            ANDROID_APK_PATH="$GITHUB_WORKSPACE/FIRClarity/app/build/outputs/apk/debug/app-debug.apk" npm --prefix qa-tests run test:android || { node -e "const r=require('./qa-tests/reports/android/android-e2e-report.json'); console.log('STATS:', JSON.stringify(r.stats)); const fails=[]; (function walk(s){ (s.tests||[]).filter(t=>t.fail).forEach(t=>fails.push(t.title+': '+t.err.message)); (s.suites||[]).forEach(walk); })(r.results[0]); console.log('FIRST_FAILS:', fails.slice(0,5).join(' | '));"; exit 1; }
+            ANDROID_APK_PATH="$GITHUB_WORKSPACE/FIRClarity/app/build/outputs/apk/debug/app-debug.apk" npm --prefix qa-tests run test:android
 
-      - name: Upload Android E2E Report & APK Artifact
+      - name: Upload Appium Report & APK
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-e2e-report
+          name: part-appium
           path: |
             qa-tests/reports/android
             FIRClarity/app/build/outputs/apk/debug/app-debug.apk
 
-  vulnerability-and-load-test:
-    name: Vulnerability Scan & Load Test
+  security:
+    name: security
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -130,22 +130,39 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install web-app & qa-tests dependencies
+      - name: Install dependencies & run Vulnerability Scan
         run: |
-          cd web-app && npm install && npm run build
-          cd ../qa-tests && npm install
+          cd web-app && npm install --no-audit --no-fund
+          cd ../qa-tests && npm install --no-audit --no-fund
+          npm run test:security
 
-      - name: Run Vulnerability & Static Security Scan
-        working-directory: qa-tests
-        run: npm run test:security
+      - name: Upload Security Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: part-security
+          path: qa-tests/reports/security
 
-      - name: Run Load Test against web-app
-        working-directory: qa-tests
+  load:
+    name: load
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build web-app & run Load Test
         env:
           LOAD_TARGET_URL: http://127.0.0.1:5173
           LOAD_CONNECTIONS: 25
           LOAD_DURATION: 10
         run: |
+          cd web-app && npm install --no-audit --no-fund && npm run build
+          cd ../qa-tests && npm install --no-audit --no-fund
           (cd ../web-app && nohup npx vite preview --host 127.0.0.1 --port 5173 > /tmp/vite-load.log 2>&1 &)
           for i in $(seq 1 30); do
             if curl -sf http://127.0.0.1:5173/ | grep -q "FIR Clarity"; then break; fi
@@ -153,11 +170,50 @@ jobs:
           done
           npm run test:load
 
-      - name: Upload Security & Load Test Artifacts
+      - name: Upload Load Test Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: security-and-load-reports
-          path: |
-            qa-tests/reports/security
-            qa-tests/reports/load
+          name: part-load
+          path: qa-tests/reports/load
+
+  consolidate:
+    name: consolidate
+    needs: [selenium, appium, security, load]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install qa-tests dependencies
+        working-directory: qa-tests
+        run: npm install --no-audit --no-fund
+
+      - name: Download all QA part artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded-artifacts
+
+      - name: Assemble reports & generate Master Table + Excel (.xlsx)
+        working-directory: qa-tests
+        run: |
+          mkdir -p reports/web reports/android reports/security reports/load
+          cp -r ../downloaded-artifacts/part-selenium/* reports/web/ 2>/dev/null || true
+          cp -r ../downloaded-artifacts/part-appium/reports/android/* reports/android/ 2>/dev/null || true
+          cp -r ../downloaded-artifacts/part-appium/* reports/android/ 2>/dev/null || true
+          cp -r ../downloaded-artifacts/part-security/* reports/security/ 2>/dev/null || true
+          cp -r ../downloaded-artifacts/part-load/* reports/load/ 2>/dev/null || true
+          npm run consolidate
+
+      - name: Upload Master QA Reports (Excel + HTML + Summary)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fir-clarity-master-qa-reports
+          path: qa-tests/reports
