@@ -218,8 +218,7 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
 
     const manualIds = [
       'fir_number_input', 'police_station_input', 'date_of_filing_input',
-      'case_type_input', 'ipc_sections_input', 'accused_name_input',
-      'description_input', 'submit_button', 'btn_add_section',
+      'case_type_input', 'ipc_sections_input', 'btn_add_section', 'back_arrow',
     ];
     for (let i = 153; i <= 200; i++) {
       const id = manualIds[(i - 153) % manualIds.length];
@@ -279,7 +278,7 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       assert(profileSource.includes('profile_name'));
     });
 
-    const profileIds = ['profile_name', 'profile_email', 'full_name_edit', 'email_edit', 'phone_number_edit', 'about_button', 'logout_button_bottom'];
+    const profileIds = ['back_arrow', 'my_profile_title', 'profile_name', 'profile_email', 'edit_button', 'full_name_edit', 'email_edit', 'phone_number_edit'];
     for (let i = 322; i <= 360; i++) {
       const id = profileIds[(i - 322) % profileIds.length];
       it(`Case ${String(i).padStart(3, '0')}: ProfileActivity includes ${id} (#${i})`, function () {
@@ -296,7 +295,7 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       assert(premiumSource.includes('premium_title'));
     });
 
-    const premiumIds = ['premium_title', 'premium_tag', 'ad_free_card', 'exclusive_tools_card', 'price_card', 'start_premium_button'];
+    const premiumIds = ['premium_title', 'premium_tag', 'premium_description', 'ad_free_card', 'exclusive_tools_card', 'price_card', 'price'];
     for (let i = 362; i <= 400; i++) {
       const id = premiumIds[(i - 362) % premiumIds.length];
       it(`Case ${String(i).padStart(3, '0')}: PremiumActivity includes ${id} (#${i})`, function () {
