@@ -91,7 +91,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm install -g appium
-          appium driver list --installed 2>&1 | grep -q uiautomator2 || appium driver install uiautomator2@3.9.2
+          appium driver list --installed 2>&1 | grep -q uiautomator2 || appium driver install uiautomator2
 
       - name: Run 400 Appium E2E tests on Android Emulator
         uses: reactivecircus/android-emulator-runner@v2
