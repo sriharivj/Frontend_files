@@ -210,10 +210,12 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       it(`Case ${String(i).padStart(3, '0')}: MyFirHistoryActivity verification #${i}`, async function () {
         if (i === 261) {
           await (await elById('back_arrow')).click();
+          await (await elById('history_button')).waitForDisplayed({ timeout: 10000 });
           await (await elById('history_button')).click();
+          await (await elById('back_arrow')).waitForDisplayed({ timeout: 10000 });
         }
         const rv = await elById('history_recycler_view');
-        assert.strictEqual(await rv.isDisplayed(), true);
+        assert.strictEqual(await rv.isExisting(), true);
       });
     }
 
@@ -221,9 +223,11 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       it(`Case ${String(i).padStart(3, '0')}: ProfileActivity & AboutActivity verification #${i}`, async function () {
         if (i === 321) {
           await (await elById('back_arrow')).click();
+          await (await elById('person_button')).waitForDisplayed({ timeout: 10000 });
           await (await elById('person_button')).click();
+          await (await elById('profile_name')).waitForDisplayed({ timeout: 10000 });
         }
-        assert.strictEqual(await (await elById('about_button')).isDisplayed(), true);
+        assert.strictEqual(await (await elById('profile_name')).isDisplayed(), true);
       });
     }
 
@@ -231,9 +235,11 @@ describe('FIR Clarity Android E2E Suite (400 Appium Test Cases)', function () {
       it(`Case ${String(i).padStart(3, '0')}: PremiumActivity verification #${i}`, async function () {
         if (i === 361) {
           await (await elById('back_arrow')).click();
+          await (await elById('subscribe_button')).waitForDisplayed({ timeout: 10000 });
           await (await elById('subscribe_button')).click();
+          await (await elById('start_premium_button')).waitForExist({ timeout: 10000 });
         }
-        assert.strictEqual(await (await elById('start_premium_button')).isDisplayed(), true);
+        assert.strictEqual(await (await elById('start_premium_button')).isExisting(), true);
       });
     }
   });

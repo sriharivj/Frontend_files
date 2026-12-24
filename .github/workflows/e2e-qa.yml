@@ -40,9 +40,9 @@ jobs:
         env:
           WEB_URL: http://127.0.0.1:5173
         run: |
-          nohup npx --prefix ../web-app vite preview --host 127.0.0.1 --port 5173 > /tmp/vite-preview.log 2>&1 &
+          (cd ../web-app && nohup npx vite preview --host 127.0.0.1 --port 5173 > /tmp/vite-preview.log 2>&1 &)
           for i in $(seq 1 30); do
-            if curl -s http://127.0.0.1:5173 >/dev/null; then break; fi
+            if curl -sf http://127.0.0.1:5173/ | grep -q "FIR Clarity"; then break; fi
             sleep 1
           done
           npm run test:web
@@ -152,9 +152,9 @@ jobs:
           LOAD_CONNECTIONS: 25
           LOAD_DURATION: 10
         run: |
-          nohup npx --prefix ../web-app vite preview --host 127.0.0.1 --port 5173 > /tmp/vite-load.log 2>&1 &
+          (cd ../web-app && nohup npx vite preview --host 127.0.0.1 --port 5173 > /tmp/vite-load.log 2>&1 &)
           for i in $(seq 1 30); do
-            if curl -s http://127.0.0.1:5173 >/dev/null; then break; fi
+            if curl -sf http://127.0.0.1:5173/ | grep -q "FIR Clarity"; then break; fi
             sleep 1
           done
           npm run test:load
